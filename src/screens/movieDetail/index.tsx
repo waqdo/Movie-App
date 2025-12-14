@@ -11,9 +11,10 @@ import {
 import FastImage from 'react-native-fast-image';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
+import YoutubePlayer, { YoutubeIframeRef } from 'react-native-youtube-iframe';
+
 import { fetchMovieVideos } from './api/videoapi';
 import { colors } from '../../utils/Theme';
-import YoutubePlayer, { YoutubeIframeRef } from 'react-native-youtube-iframe';
 import { getDynamicStyles } from './styles';
 
 const MovieDetailScreen = ({ route, navigation }: any) => {
@@ -24,40 +25,33 @@ const MovieDetailScreen = ({ route, navigation }: any) => {
   const styles = getDynamicStyles(width, height, isLandscape);
 
   const playerRef = useRef<YoutubeIframeRef>(null);
-  const [trailer, setTrailer] = useState<string | null>(null);
+
+  const [trailerId, setTrailerId] = useState<string | null>(null);
   const [showPlayer, setShowPlayer] = useState(false);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    fetchMovieVideos(movie.id).then(url => {
-      setTrailer(url);
+    fetchMovieVideos(movie.id).then(id => {
+      setTrailerId(id);
     });
   }, [movie.id]);
 
   useEffect(() => {
-    if (showPlayer && trailer) {
-      setPlaying(true);
-    } else {
-      setPlaying(false);
-    }
-  }, [showPlayer, trailer]);
+    setPlaying(showPlayer);
+  }, [showPlayer]);
 
-  const openTrailer = () => {
-    setShowPlayer(true);
-    setPlaying(true);
-  };
+  const openTrailer = () => setShowPlayer(true);
   const closeTrailer = () => setShowPlayer(false);
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+  const formatDate = (date: string) =>
+    new Date(date).toLocaleDateString('en-US', {
       month: 'long',
       day: 'numeric',
       year: 'numeric',
     });
-  };
 
-  const formattedDate = formatDate(movie.release_date);
+  StatusBar.setTranslucent(true);
+  StatusBar.setBackgroundColor('transparent');
 
   const backgroundColors = [
     colors.geners1,
@@ -66,34 +60,12 @@ const MovieDetailScreen = ({ route, navigation }: any) => {
     colors.geners4,
   ];
 
-  StatusBar.setTranslucent(true);
-  StatusBar.setBackgroundColor('transparent');
-
   return (
     <>
-      <View style={{ flex: 1, backgroundColor: '#000' }}>
-        <StatusBar
-          translucent
-          backgroundColor="transparent"
-          barStyle="light-content"
-        />
+      <View style={styles.mainContainer}>
+        <StatusBar barStyle="light-content" translucent />
 
-        <View pointerEvents="box-none">
-          <FastImage
-            pointerEvents="none"
-            source={{
-              uri: `https://image.tmdb.org/t/p/w500${movie.backdrop_path}`,
-            }}
-            style={styles.backdrop}
-          />
-
-          <LinearGradient
-            pointerEvents="none"
-            colors={['rgba(0,0,0,0.6)', 'transparent']}
-            style={styles.gradient}
-          />
-        </View>
-
+        {/* 🔙 BACK BUTTON */}
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => navigation.goBack()}
@@ -103,38 +75,51 @@ const MovieDetailScreen = ({ route, navigation }: any) => {
           <Text style={styles.watchLabel}>Watch</Text>
         </TouchableOpacity>
 
-        <View style={styles.headerContent}>
-          <Text style={styles.movieTitle}>{movie.title}</Text>
-          <Text style={styles.movieDate}>In Theaters {formattedDate}</Text>
-          <TouchableOpacity style={styles.primaryBtn}>
-            <Text style={styles.primaryText}>Get Tickets</Text>
-          </TouchableOpacity>
+        {/* 🎬 LEFT PANEL */}
+        <View style={styles.leftPanel}>
+          <FastImage
+            source={{ uri: `https://image.tmdb.org/t/p/w500${movie.backdrop_path}` }}
+            style={styles.backdrop}
+          />
 
-          <TouchableOpacity style={styles.secondaryBtn} onPress={openTrailer}>
-            <Icon name="play" size={22} color="#FFFFFF" />
-            <Text style={styles.secondaryText}>Watch Trailer</Text>
-          </TouchableOpacity>
+          <LinearGradient
+            colors={['rgba(0,0,0,0.7)', 'transparent']}
+            style={styles.gradient}
+          />
+
+          <View style={styles.headerContent}>
+            <Text style={styles.movieTitle}>{movie.title}</Text>
+            <Text style={styles.movieDate}>
+              In Theaters {formatDate(movie.release_date)}
+            </Text>
+
+            <TouchableOpacity style={styles.primaryBtn}>
+              <Text style={styles.primaryText}>Get Tickets</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.secondaryBtn} onPress={openTrailer}>
+              <Icon name="play" size={22} color="#fff" />
+              <Text style={styles.secondaryText}>Watch Trailer</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
+        {/* 📄 RIGHT PANEL */}
         <ScrollView
-          style={styles.sheet}
+          style={styles.rightPanel}
           showsVerticalScrollIndicator={false}
-          scrollEventThrottle={16}
         >
           <Text style={styles.sectionTitle}>Genres</Text>
           <View style={styles.genreContainer}>
-            {movie?.generes?.map((i: any, index: number) => (
+            {movie.generes.map((g: string, i: number) => (
               <View
-                key={index}
+                key={i}
                 style={[
                   styles.genrePill,
-                  {
-                    backgroundColor:
-                      backgroundColors[index % backgroundColors.length],
-                  },
+                  { backgroundColor: backgroundColors[i % backgroundColors.length] },
                 ]}
               >
-                <Text style={styles.genreText}>{i}</Text>
+                <Text style={styles.genreText}>{g}</Text>
               </View>
             ))}
           </View>
@@ -142,37 +127,39 @@ const MovieDetailScreen = ({ route, navigation }: any) => {
           <Text style={styles.sectionTitle}>Overview</Text>
           <Text style={styles.overview}>{movie.overview}</Text>
 
-          <View style={{ paddingBottom: 140 }} />
+          
         </ScrollView>
       </View>
+      {/* ▶️ TRAILER MODAL */}
+      <Modal
+  visible={showPlayer}
+  animationType="fade"
+  transparent={false}
+  statusBarTranslucent={true}
+  presentationStyle="fullScreen"
+  hardwareAccelerated
+>
+  <View style={styles.playerContainer}>
+    <TouchableOpacity style={styles.doneBtn} onPress={closeTrailer}>
+      <Text style={{ color: '#fff', fontSize: 18 }}>Done</Text>
+    </TouchableOpacity>
 
-      <Modal visible={showPlayer} animationType="fade" style={styles.modal}>
-        <View style={styles.playerContainer}>
-          <TouchableOpacity style={styles.doneBtn} onPress={closeTrailer}>
-            <Text style={{ color: '#fff', fontSize: 18 }}>Done</Text>
-          </TouchableOpacity>
+    {trailerId && (
+      <YoutubePlayer
+        ref={playerRef}
+        height={height}
+        width={width}
+        videoId={trailerId}
+        play={playing}
+        mute={false}
+        onChangeState={state => {
+          if (state === 'ended') closeTrailer();
+        }}
+      />
+    )}
+  </View>
+</Modal>
 
-          {trailer ? (
-            <YoutubePlayer
-              ref={playerRef}
-              height={height}
-              videoId={trailer}
-              play={playing}
-              mute={false}
-              webViewStyle={{ opacity: 0.99 }}
-              onChangeState={state => {
-                if (state === 'ended') {
-                  closeTrailer();
-                }
-              }}
-            />
-          ) : (
-            <Text style={{ color: '#fff', textAlign: 'center' }}>
-              Loading trailer…
-            </Text>
-          )}
-        </View>
-      </Modal>
     </>
   );
 };
