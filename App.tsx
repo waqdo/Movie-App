@@ -18,10 +18,10 @@ function App() {
 
   return (
     <SafeAreaProvider>
-        <SafeAreaView style={styles.container}>
+        
           <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
           <Navigation />
-        </SafeAreaView>
+        
       </SafeAreaProvider>
   );
 }

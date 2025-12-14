@@ -6,7 +6,6 @@ import {
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
-  Dimensions,
   Keyboard,
   TouchableWithoutFeedback,
 } from 'react-native';
@@ -100,7 +99,7 @@ const Categories = ({ navigation }: any) => {
 
     const generes = categories
       .filter(items => items.movieTitle === item.movieTitle)
-      .map(items => items.name); // Extract only the name
+      .map(items => items.name);
 
     uniqueMovies[0].generes = generes;
 
@@ -123,7 +122,6 @@ const Categories = ({ navigation }: any) => {
       }}
     >
       <View style={styles.container}>
-        {/* █▀▀ SEARCH AREA ▀▀█ */}
         <Animated.View
           entering={FadeIn.duration(300)}
           exiting={FadeOut.duration(200)}
@@ -136,7 +134,6 @@ const Categories = ({ navigation }: any) => {
           }}
         >
           {isSearchActive ? (
-            // 🔙 COLLAPSED HEADER
             <Animated.View
               entering={SlideInUp.duration(250)}
               exiting={SlideOutUp.duration(250)}
@@ -165,7 +162,6 @@ const Categories = ({ navigation }: any) => {
               </Text>
             </Animated.View>
           ) : (
-            // 🔍 EXPANDED SEARCH BAR
             <Animated.View
               entering={FadeIn.duration(300)}
               style={styles.searchBox}
@@ -185,7 +181,11 @@ const Categories = ({ navigation }: any) => {
                 onChangeText={setQuery}
                 returnKeyType="search"
                 onSubmitEditing={handleSearchSubmit}
-                onBlur={() => query.length > 1 ? setIsSearchActive(true) : setIsSearchActive(false)}
+                onBlur={() =>
+                  query.length > 1
+                    ? setIsSearchActive(true)
+                    : setIsSearchActive(false)
+                }
               />
 
               <TouchableOpacity
@@ -202,9 +202,12 @@ const Categories = ({ navigation }: any) => {
           )}
         </Animated.View>
 
-        {/* █▀▀ RESULTS OR CATEGORIES ▀▀█ */}
         {query.length > 1 ? (
-          <Animated.View entering={FadeIn} exiting={FadeOut}>
+          <Animated.View
+            entering={FadeIn}
+            exiting={FadeOut}
+            style={{ flex: 1 }}
+          >
             <Text
               style={{
                 marginBottom: fontSize(15),
@@ -227,6 +230,10 @@ const Categories = ({ navigation }: any) => {
               <EmptyState />
             ) : (
               <FlatList
+                contentContainerStyle={{
+                  flexGrow: 1,
+                  paddingBottom: fontSize(90),
+                }}
                 data={filtered}
                 keyExtractor={item => item.id.toString()}
                 showsVerticalScrollIndicator={false}
@@ -249,15 +256,20 @@ const Categories = ({ navigation }: any) => {
         ) : (
           <FlatList
             data={categories}
+            style={{ flex: 1 }}
             numColumns={2}
             keyExtractor={item => item.id.toString()}
             columnWrapperStyle={styles.row}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: fontSize(30) }}
+            contentContainerStyle={styles.listContent}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => (
-              <Animated.View entering={ZoomIn} exiting={ZoomOut}>
-                <RenderItem item={item} navigation={navigation} />
+              <Animated.View
+                entering={ZoomIn}
+                exiting={ZoomOut}
+                style={{ flex: 1 }}
+              >
+                <RenderItem item={item} />
               </Animated.View>
             )}
           />

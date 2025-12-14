@@ -6,6 +6,7 @@ import TabIcon from './TabIcon';
 import Watch from '../screens/moviesList';
 import DashBoard from '../screens/dashboard';
 import More from '../screens/more';
+import { fontSize } from './../utils/Theme';
 
 const Tab = createBottomTabNavigator();
 
@@ -22,15 +23,16 @@ const MainNavigator: FC = () => {
           left: 0,
           right: 0,
           bottom: Platform.OS === 'ios' ? 25 : 0,
-          height: 80,
+          height: fontSize(60),
 
-          backgroundColor: '#1F1F1F',
+          backgroundColor: '#2E2739',
        borderRadius: 25,
           elevation: 10,
-          shadowColor: '#000',
+          shadowColor: '#2E2739',
           shadowOffset: { width: 0, height: 6 },
           shadowOpacity: 0.25,
           shadowRadius: 10,
+          borderColor:'#2E2739'
         },
 
         // ⭐ THIS IS THE MOST IMPORTANT PART

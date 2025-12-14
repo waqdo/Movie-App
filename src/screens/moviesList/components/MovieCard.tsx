@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  useWindowDimensions,
+} from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Animated, {
   useSharedValue,
@@ -18,17 +24,41 @@ interface Props {
 
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
 
+const CARD_WIDTH_PERCENTAGE = 0.9;
+const ASPECT_RATIO = 16 / 9;
+
+const getResponsiveStyles = (currentWidth: number) => {
+  const cardWidth = currentWidth * CARD_WIDTH_PERCENTAGE;
+  const cardHeight = cardWidth / ASPECT_RATIO;
+
+  return StyleSheet.create({
+    cardContainer: {
+      width: currentWidth,
+      alignItems: 'center',
+    },
+    card: {
+      width: cardWidth,
+      height: cardHeight,
+      borderRadius: 14,
+      overflow: 'hidden',
+      marginBottom: fontSize(20),
+      backgroundColor: '#1a1a1a',
+    },
+  });
+};
+
 const MovieCard: React.FC<Props> = ({ item, onPress }) => {
+  const { width } = useWindowDimensions();
+  const currentStyles = getResponsiveStyles(width);
+
   const [loaded, setLoaded] = useState(false);
   const scale = useSharedValue(1);
   const opacity = useSharedValue(0);
 
-  // Scale animation
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
 
-  // Fade-in animation
   const fadeStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
   }));
@@ -44,13 +74,10 @@ const MovieCard: React.FC<Props> = ({ item, onPress }) => {
       onPressOut={() => (scale.value = withSpring(1))}
       onPress={onPress}
       android_ripple={{ color: '#ffffff20' }}
-      style={{ width: fontSize(380), alignItems: 'center' }}
+      style={currentStyles.cardContainer}
     >
-      <Animated.View style={[styles.card, animatedStyle]}>
-        {/* Skeleton Loader */}
+      <Animated.View style={[currentStyles.card, animatedStyle]}>
         {!loaded && <View style={styles.skeleton} />}
-
-        {/* Real Image */}
         <AnimatedFastImage
           source={{ uri: `${IMAGE_BASE}${item.backdrop_path}` }}
           style={[styles.image, fadeStyle]}
@@ -58,7 +85,6 @@ const MovieCard: React.FC<Props> = ({ item, onPress }) => {
           resizeMode={FastImage.resizeMode.cover}
         />
 
-        {/* Overlay */}
         <View style={styles.overlay}>
           <Text style={styles.title}>{item.title}</Text>
         </View>
@@ -70,15 +96,6 @@ const MovieCard: React.FC<Props> = ({ item, onPress }) => {
 export default MovieCard;
 
 const styles = StyleSheet.create({
-  card: {
-    width: fontSize(380),
-    height: fontSize(200),
-    borderRadius: 14,
-    overflow: 'hidden',
-    marginBottom: fontSize(20),
-    backgroundColor: '#1a1a1a',
-  },
-
   image: {
     width: '100%',
     height: '100%',

@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Image, Text } from 'react-native';
+import { fontSize } from './../utils/Theme';
 
 interface Props {
   focused: boolean;
@@ -12,17 +13,17 @@ const TabIcon = ({ focused, source, size, label }: Props) => {
   return (
     <View
       style={{
-        width: 80,                 // wider to fit text
+        width: fontSize(120),              // wider to fit text
         alignItems: 'center',
         justifyContent: 'center',
-        marginTop: 27,
+        marginTop: fontSize(20),
       }}
     >
       {/* Icon Container */}
       <View
         style={{
-          width: 25,
-          height: 25,
+          width: fontSize(25),
+          height: fontSize(25),
           borderRadius: 21,
           backgroundColor: focused ? '#2A2A2A' : 'transparent',
           justifyContent: 'center',
@@ -33,8 +34,8 @@ const TabIcon = ({ focused, source, size, label }: Props) => {
           source={source}
           resizeMode="contain"
           style={{
-            width: size - 6,
-            height: size - 6,
+            width: size - 10,
+            height: size - 10,
             tintColor: focused ? '#FFFFFF' : '#8E8E8E',
           }}
         />
@@ -43,7 +44,7 @@ const TabIcon = ({ focused, source, size, label }: Props) => {
       {/* Label */}
       <Text
         style={{
-          marginTop: 4,
+          marginTop: fontSize(2),
           fontSize: 11,
           color: focused ? '#FFFFFF' : '#8E8E8E',
         }}

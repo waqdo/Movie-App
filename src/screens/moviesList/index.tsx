@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/EvilIcons';
 import { fonts, fontSize } from '../../utils/Theme';
 import { fetchMovies } from './api/movieListApi';
@@ -21,7 +27,7 @@ const Watch = ({ navigation }: any) => {
         onPress={() => navigation.navigate('MediaLibrary')}
       />
     ),
-    [navigation]
+    [navigation],
   );
 
   return (
@@ -32,7 +38,6 @@ const Watch = ({ navigation }: any) => {
         <TouchableOpacity onPress={() => navigation.navigate('MediaLibrary')}>
           <Icon name="search" size={30} color="rgba(123,118,118,1)" />
         </TouchableOpacity>
-        
       </View>
 
       {/* LIST */}
@@ -55,7 +60,7 @@ export default Watch;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    
+    marginTop: fontSize(30),
   },
 
   headerContainer: {
